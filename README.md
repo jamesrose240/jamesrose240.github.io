@@ -1,6 +1,6 @@
 # Photo Drop
 
-Send photos from your phone to any computer by scanning a QR code. Nothing to install.
+Send photos from your phone to any computer, or videos from the computer to your phone, by scanning a QR code. Nothing to install.
 
 ## How to use
 
@@ -9,11 +9,15 @@ Send photos from your phone to any computer by scanning a QR code. Nothing to in
 3. Tap **Choose photos** and pick from your library.
 4. The photos appear on the computer. Click **Save** on one, or **Save all (.zip)**.
 
+**Computer to phone:** once the phone is connected, click **Choose video** under **Send to phone**
+(or drag a file onto that box). On the phone, tap **Save**. On iPhone, pick **Save Video** to put it
+in Photos.
+
 The phone doesn't need to be on the same Wi-Fi; mobile data works too.
 
 ## Privacy
 
-Photos go straight from the phone to the computer's browser tab over an encrypted
+Files go straight between the phone and the computer's browser tab over an encrypted
 WebRTC connection. They are not uploaded to or stored on any server, and they're gone
 when the tab closes, so save the ones you want first.
 

@@ -15,17 +15,33 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:
 h2{font-size:20px;margin:0}
 p{margin:0 0 10px;color:var(--mut)}
 b{color:var(--ink)}
-button,.btn{font:600 16px/1 inherit;font-family:inherit;border:0;border-radius:12px;padding:14px 18px;min-height:48px;cursor:pointer;background:var(--red);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button,.btn{font:600 16px/1 inherit;font-family:inherit;border:0;border-radius:12px;padding:14px 18px;min-height:48px;cursor:pointer;background:var(--red);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 button.ghost,.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,.btn:focus-visible,label.pick:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+button.small{min-height:40px;padding:10px 14px;font-size:15px}
+button:disabled,.btn.off{opacity:.45;cursor:default;pointer-events:none}
+button:focus-visible,.btn:focus-visible,label.pick:focus-within,label.btn:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+input.hide{position:absolute;opacity:0;width:1px;height:1px}
 .pill{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:6px 12px;border-radius:99px;background:var(--panel);color:var(--ink)}
-.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
 .pill.wait::before{background:#f5b94a;animation:blink 1.2s infinite}
 .pill.on::before{background:var(--ok)}
 .pill.bad::before{background:var(--red)}
 @keyframes blink{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.pill.wait::before{animation:none}}
+.prog{position:absolute;left:0;bottom:0;height:4px;background:var(--red);width:0;transition:width .15s}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* transfer rows (computer outgoing, phone incoming) */
+.xfers{display:grid;gap:8px;margin-top:14px}
+.xf{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border-radius:8px;padding:8px;overflow:hidden}
+.xf .th{width:56px;height:56px;border-radius:5px;background:#0d0c0c;overflow:hidden;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.xf .th video,.xf .th img{width:100%;height:100%;object-fit:cover;display:block}
+.xf .nm{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xf .sub{font-size:13px;color:var(--mut)}
+.xf.done .prog{background:var(--ok);width:100%!important}
+.xf.err .prog{width:100%!important}
+.xf .end{font-size:14px;color:var(--mut);white-space:nowrap}
+.xf.done .end{color:var(--ok)}
 
 /* ---------- computer ---------- */
 .rx{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1240px;margin:0 auto;align-items:start}
@@ -39,6 +55,10 @@ button:focus-visible,.btn:focus-visible,label.pick:focus-within{outline:3px soli
 .steps li{margin-bottom:4px}
 .link{font-size:13px;color:var(--mut);overflow-wrap:anywhere;margin-top:12px}
 .warn{background:#3a1f1c;border:1px solid #6b2e27;color:#ffd9d4;border-radius:10px;padding:12px 14px;font-size:15px;margin-top:14px}
+.panel{background:var(--panel);border-radius:12px;padding:16px 18px 18px;margin-bottom:28px;border:2px dashed transparent;transition:border-color .15s}
+.panel.drag{border-color:var(--red)}
+.panel .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel p{margin:4px 0 0;font-size:15px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .bar .n{color:var(--mut);font-weight:400}
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
@@ -49,10 +69,9 @@ button:focus-visible,.btn:focus-visible,label.pick:focus-within{outline:3px soli
 .tile .meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--mut);padding-top:6px}
 .tile .meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .meta a{color:var(--ink);white-space:nowrap}
-.prog{position:absolute;left:0;bottom:0;height:4px;background:var(--red);width:0;transition:width .15s}
 @keyframes drop{from{transform:translateY(-8px) scale(.97);opacity:0}}
 @media(prefers-reduced-motion:reduce){.tile{animation:none}}
-.empty{border:2px dashed var(--line);border-radius:10px;min-height:340px;display:grid;place-items:center;text-align:center;padding:32px;color:var(--mut)}
+.empty{border:2px dashed var(--line);border-radius:10px;min-height:300px;display:grid;place-items:center;text-align:center;padding:32px;color:var(--mut)}
 .empty svg{display:block;margin:0 auto 14px}
 .note{font-size:14px;color:var(--mut);margin-top:16px}
 #lb{position:fixed;inset:0;background:#000e;display:grid;place-items:center;z-index:9;padding:16px;cursor:zoom-out}
@@ -64,7 +83,9 @@ button:focus-visible,.btn:focus-visible,label.pick:focus-within{outline:3px soli
 label.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--red);color:#fff;border-radius:16px;padding:26px 16px;font-size:21px;font-weight:700;margin:18px 0 12px;cursor:pointer;text-align:center}
 label.pick small{font-weight:400;font-size:15px;opacity:.9}
 label.pick.off{opacity:.45;pointer-events:none}
-label.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.inbox{background:var(--panel);border-radius:14px;padding:14px 14px 16px;margin:20px 0 4px}
+.inbox h2{font-size:18px}
+.inbox p{font-size:14px;margin:4px 0 0}
 .sent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
 .sent .it{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--panel)}
 .sent img{width:100%;height:100%;object-fit:cover;opacity:.4;transition:opacity .3s}
@@ -73,7 +94,6 @@ label.pick input{position:absolute;opacity:0;width:1px;height:1px}
 .sent .it.done .prog{background:var(--ok);width:100%!important}
 .sent .it .ok{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--ok);display:none;place-items:center}
 .sent .it.done .ok{display:grid}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
 </head><body>
 
@@ -81,7 +101,7 @@ label.pick input{position:absolute;opacity:0;width:1px;height:1px}
 <main class="rx" id="rx" hidden>
   <aside class="side">
     <h1>Photo Drop</h1>
-    <p>Send photos from your phone to this computer. Nothing to install.</p>
+    <p>Send photos from your phone to this computer, or videos from this computer to your phone. Nothing to install.</p>
     <div class="print">
       <div class="qr" id="qr"><div class="ph">Making your code…</div></div>
       <div class="cap">Point your phone camera here</div>
@@ -89,37 +109,53 @@ label.pick input{position:absolute;opacity:0;width:1px;height:1px}
     <span class="pill wait" id="rxStatus">Connecting…</span>
     <ol class="steps">
       <li>Scan the code with your phone camera</li>
-      <li>Tap <b>Choose photos</b> and pick from your library</li>
-      <li>They appear here. Save them before you close this tab.</li>
+      <li>On the phone, tap <b>Choose photos</b> to send here</li>
+      <li>Or use <b>Send to phone</b> to send a video the other way</li>
     </ol>
     <div class="link" id="rxLink"></div>
     <div id="rxWarn"></div>
   </aside>
   <section>
+    <div class="panel" id="outPanel">
+      <div class="head">
+        <div>
+          <h2>Send to phone</h2>
+          <p id="outHint">Connect your phone first, then pick a video or photo here or drag it onto this box.</p>
+        </div>
+        <label class="btn off" id="outPick">Choose video<input class="hide" id="outFile" type="file" accept="video/*,image/*" multiple></label>
+      </div>
+      <div class="xfers" id="outList"></div>
+    </div>
+
     <div class="bar">
       <h2>Received <span class="n" id="count">0</span></h2>
-      <div class="row">
-        <button class="ghost" id="saveAll" disabled>Save all (.zip)</button>
-      </div>
+      <button class="ghost" id="saveAll" disabled>Save all (.zip)</button>
     </div>
     <div id="sheet" class="sheet"></div>
     <div class="empty" id="empty">
       <div>
         <svg width="96" height="72" viewBox="0 0 96 72" aria-hidden="true"><rect x="14" y="6" width="68" height="54" rx="3" fill="#2a2523" transform="rotate(-6 48 33)"/><rect x="12" y="12" width="72" height="56" rx="3" fill="#f4efe9"/><rect x="18" y="18" width="60" height="40" fill="#3a3330"/><path d="M18 58l18-20 12 12 8-8 22 16z" fill="#ff5446"/><circle cx="62" cy="28" r="5" fill="#f5b94a"/></svg>
-        Photos you send will land here
+        Photos from your phone will land here
       </div>
     </div>
-    <p class="note">Photos go straight from your phone to this browser tab. They aren't uploaded to any server and disappear when the tab closes, so save the ones you want.</p>
+    <p class="note">Files go straight between your phone and this browser tab. They aren't uploaded to any server and disappear when the tab closes, so save the ones you want.</p>
   </section>
 </main>
 
 <!-- Phone view -->
 <main class="tx" id="tx" hidden>
-  <h1>Send photos</h1>
+  <h1>Photo Drop</h1>
   <span class="pill wait" id="txStatus">Connecting to your computer…</span>
-  <label class="pick off" id="pick">Choose photos<small>Pick as many as you like</small><input id="file" type="file" accept="image/*,video/*" multiple></label>
-  <div class="row"><p id="txInfo" style="margin:0">Keep this page open and your screen on while sending.</p></div>
+  <label class="pick off" id="pick">Choose photos<small>Send to your computer</small><input class="hide" id="file" type="file" accept="image/*,video/*" multiple></label>
+  <p id="txInfo" style="margin:0">Keep this page open and your screen on.</p>
   <div class="row" id="retryRow" hidden style="margin-top:12px"><button id="retry">Reconnect</button></div>
+
+  <div class="inbox" id="inbox" hidden>
+    <h2>From your computer</h2>
+    <p id="inHint">Tap Save, then choose Save Video or Save Image to put it in your Photos.</p>
+    <div class="xfers" id="inList"></div>
+  </div>
+
   <div class="sent" id="sent"></div>
 </main>
 
@@ -2451,31 +2487,105 @@ const $ = s => document.querySelector(s);
 const PEER_OPTS = window.PD_PEER_OPTS || { debug: 1 };
 const CHUNK = 64 * 1024;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const fmt = b => b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = b => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const status = (el, text, cls) => { el.textContent = text; el.className = 'pill ' + cls; };
 const target = new URLSearchParams(location.search).get('to');
+const isVideo = t => String(t).startsWith('video/');
 
 if (typeof Peer === 'undefined') {
   document.body.innerHTML = '<p style="padding:24px">This page didn\'t load completely. Please refresh.</p>';
 } else if (target) {
-  sender(target);
+  phone(target);
 } else {
-  receiver();
+  computer();
 }
 
+/* ============ shared: file transfer over one connection, both directions ============ */
+// in: { start(meta) -> ctx, progress(ctx, got, size), done(ctx, blob, meta), abort(ctx) }
+function wire(conn, inc) {
+  let cur = null;
+  conn._alive = true;
+  conn._next = 0;
+  conn._waits = {};
+  conn._chain = Promise.resolve();
+  conn.on('data', d => {
+    if (typeof d === 'string') {
+      let m; try { m = JSON.parse(d); } catch { return; }
+      if (m.t === 'file') {
+        if (cur) inc.abort(cur.ctx);
+        cur = { id: m.id, name: String(m.name || 'file'), type: String(m.type || ''), size: +m.size || 0, parts: [], got: 0 };
+        cur.ctx = inc.start(cur);
+      } else if (m.t === 'done' && cur && cur.id === m.id) {
+        const blob = new Blob(cur.parts, { type: cur.type });
+        cur.parts = [];
+        inc.done(cur.ctx, blob, cur);
+        conn.send(JSON.stringify({ t: 'got', id: m.id }));
+        cur = null;
+      } else if (m.t === 'got' && conn._waits[m.id]) {
+        conn._waits[m.id]();
+      }
+    } else if (cur) {
+      cur.parts.push(d);
+      cur.got += d.byteLength ?? d.size ?? 0;
+      inc.progress(cur.ctx, cur.got, cur.size);
+    }
+  });
+  conn.on('close', () => { conn._alive = false; if (cur) { inc.abort(cur.ctx); cur = null; } });
+  conn.on('error', () => { conn._alive = false; });
+}
+
+async function sendFile(c, file, onProg) {
+  const fid = ++c._next;
+  const lost = () => !c._alive;
+  c.send(JSON.stringify({ t: 'file', id: fid, name: file.name || 'file', type: file.type, size: file.size }));
+  for (let o = 0; o < file.size; o += CHUNK) {
+    const buf = await file.slice(o, o + CHUNK).arrayBuffer();
+    while (!lost() && (c.dataChannel?.bufferedAmount ?? 0) + (c.bufferSize || 0) * CHUNK > 4 * 1024 * 1024) await sleep(20);
+    if (lost()) throw new Error('lost');
+    c.send(buf);
+    onProg((o + buf.byteLength) / file.size);
+  }
+  await new Promise((res, rej) => {
+    const t = setInterval(() => { if (lost()) { clearInterval(t); delete c._waits[fid]; rej(new Error('lost')); } }, 500);
+    c._waits[fid] = () => { clearInterval(t); delete c._waits[fid]; res(); };
+    c.send(JSON.stringify({ t: 'done', id: fid }));
+  });
+}
+
+function xferRow(list, name, size, type, fileOrUrl) {
+  const r = document.createElement('div');
+  r.className = 'xf';
+  r.innerHTML = '<div class="th"></div><div><div class="nm"></div><div class="sub"></div></div><div class="end"></div><div class="prog"></div>';
+  r.querySelector('.nm').textContent = name;
+  r.querySelector('.sub').textContent = fmt(size);
+  if (fileOrUrl) setThumb(r, type, fileOrUrl);
+  else r.querySelector('.th').textContent = isVideo(type) ? 'Video' : 'File';
+  list.prepend(r);
+  return r;
+}
+function setThumb(r, type, src) {
+  const th = r.querySelector('.th');
+  const url = typeof src === 'string' ? src : URL.createObjectURL(src);
+  if (isVideo(type)) { th.innerHTML = '<video muted playsinline preload="metadata"></video>'; th.firstChild.src = url + '#t=0.1'; }
+  else if (String(type).startsWith('image/')) { th.innerHTML = '<img alt="">'; th.firstChild.src = url; }
+  const m = th.firstChild; if (m && m.tagName) m.onerror = () => { th.textContent = isVideo(type) ? 'Video' : 'File'; };
+}
+const setProg = (r, f) => { r.querySelector('.prog').style.width = Math.min(100, 100 * f) + '%'; };
+const setEnd = (r, text, cls) => { r.querySelector('.end').textContent = text; if (cls) r.classList.add(cls); };
+
 /* ======================= COMPUTER ======================= */
-function receiver() {
+function computer() {
   $('#rx').hidden = false;
   const st = $('#rxStatus');
   const bytes = crypto.getRandomValues(new Uint8Array(12));
   const id = 'photodrop-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
   const link = location.origin + location.pathname + '?to=' + id;
   const received = [];
-  let phones = 0, saved = true;
+  const phones = new Set();
+  let saved = true, sending = 0;
 
   if (location.protocol === 'file:') {
-    $('#rxWarn').innerHTML = '<div class="warn">This page is opened as a file on this computer, so your phone can\'t reach it. Put it on a website first (see the instructions that came with it).</div>';
+    $('#rxWarn').innerHTML = '<div class="warn">This page is opened as a file on this computer, so your phone can\'t reach it. Open it from its website instead.</div>';
   }
 
   const peer = new Peer(id, PEER_OPTS);
@@ -2485,45 +2595,68 @@ function receiver() {
       $('#qr').innerHTML = q.createImgTag(8, 0, 'QR code to open Photo Drop on your phone');
     } catch (e) { $('#qr').innerHTML = '<div class="ph">Couldn\'t draw the code. Open the link below on your phone.</div>'; }
     $('#rxLink').textContent = link;
-    status(st, 'Waiting for your phone', 'wait');
+    refresh();
   });
   peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => peer.reconnect(), 1500); });
   peer.on('error', e => {
-    if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
-      status(st, 'Can\'t reach the internet. Retrying…', 'bad');
-    } else if (e.type === 'unavailable-id') {
-      location.reload();
-    } else { status(st, 'Something went wrong. Refresh the page.', 'bad'); }
+    if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) status(st, 'Can\'t reach the internet. Retrying…', 'bad');
+    else if (e.type === 'unavailable-id') location.reload();
+    else if (e.type !== 'peer-unavailable') status(st, 'Something went wrong. Refresh the page.', 'bad');
   });
+
+  function refresh() {
+    const n = phones.size;
+    if (n) status(st, n > 1 ? n + ' phones connected' : 'Phone connected', 'on');
+    else status(st, 'Waiting for your phone', 'wait');
+    $('#outPick').classList.toggle('off', !n);
+    $('#outHint').textContent = n
+      ? 'Pick a video or photo, or drag it onto this box. It goes to ' + (n > 1 ? 'all ' + n + ' connected phones.' : 'your phone.')
+      : 'Connect your phone first, then pick a video or photo here or drag it onto this box.';
+  }
 
   peer.on('connection', conn => {
-    let cur = null;
-    conn.on('open', () => { phones++; status(st, phones > 1 ? phones + ' phones connected' : 'Phone connected', 'on'); });
-    conn.on('close', () => {
-      phones = Math.max(0, phones - 1);
-      if (cur) { cur.tile.remove(); cur = null; }
-      status(st, phones ? phones + ' phone' + (phones > 1 ? 's' : '') + ' connected' : 'Phone disconnected. Scan again to send more.', phones ? 'on' : 'wait');
+    wire(conn, {
+      start: f => pendingTile(f),
+      progress: (t, got, size) => { if (size) t.querySelector('.prog').style.width = Math.min(100, 100 * got / size) + '%'; },
+      done: (t, blob, f) => finish(t, blob, f),
+      abort: t => t.remove(),
     });
-    conn.on('data', d => {
-      if (typeof d === 'string') {
-        let m; try { m = JSON.parse(d); } catch { return; }
-        if (m.t === 'file') {
-          if (cur) cur.tile.remove();
-          cur = { id: m.id, name: String(m.name || 'photo'), type: String(m.type || ''), size: +m.size || 0, parts: [], got: 0 };
-          cur.tile = pendingTile(cur);
-        } else if (m.t === 'done' && cur && cur.id === m.id) {
-          finish(cur);
-          conn.send(JSON.stringify({ t: 'got', id: m.id }));
-          cur = null;
-        }
-      } else if (cur) {
-        cur.parts.push(d);
-        cur.got += d.byteLength ?? d.size ?? 0;
-        if (cur.size) cur.tile.querySelector('.prog').style.width = Math.min(100, 100 * cur.got / cur.size) + '%';
-      }
-    });
+    conn.on('open', () => { phones.add(conn); refresh(); });
+    conn.on('close', () => { phones.delete(conn); refresh(); });
   });
 
+  /* ---- computer -> phone ---- */
+  function sendOut(files) {
+    const targets = [...phones].filter(c => c._alive);
+    if (!targets.length) return;
+    for (const file of files) {
+      const r = xferRow($('#outList'), file.name, file.size, file.type, file);
+      setEnd(r, 'Waiting…');
+      const prog = new Map(targets.map(c => [c, 0]));
+      let left = targets.length, failed = 0;
+      sending++;
+      for (const c of targets) {
+        c._chain = c._chain.then(async () => {
+          setEnd(r, 'Sending…');
+          try {
+            await sendFile(c, file, f => { prog.set(c, f); setProg(r, Math.min(...prog.values())); });
+          } catch { failed++; }
+          if (--left === 0) {
+            sending--;
+            if (failed === targets.length) setEnd(r, 'Phone disconnected', 'err');
+            else setEnd(r, failed ? 'Sent to ' + (targets.length - failed) + ' of ' + targets.length : 'On your phone ✓', 'done');
+          }
+        });
+      }
+    }
+  }
+  $('#outFile').addEventListener('change', e => { sendOut([...e.target.files]); e.target.value = ''; });
+  const panel = $('#outPanel');
+  panel.addEventListener('dragover', e => { if (phones.size) { e.preventDefault(); panel.classList.add('drag'); } });
+  panel.addEventListener('dragleave', () => panel.classList.remove('drag'));
+  panel.addEventListener('drop', e => { e.preventDefault(); panel.classList.remove('drag'); sendOut([...e.dataTransfer.files]); });
+
+  /* ---- phone -> computer ---- */
   function pendingTile(f) {
     $('#empty').hidden = true;
     const t = document.createElement('div');
@@ -2534,25 +2667,24 @@ function receiver() {
     return t;
   }
 
-  function finish(f) {
-    const blob = new Blob(f.parts, { type: f.type });
+  function finish(t, blob, f) {
     const url = URL.createObjectURL(blob);
     const name = uniqueName(f.name);
-    const isVid = f.type.startsWith('video/');
+    const vid = isVideo(f.type);
     received.push({ name, blob });
     saved = false;
-    const box = f.tile.querySelector('.img');
-    box.innerHTML = isVid ? '<video muted playsinline preload="metadata"></video>' : '<img alt="">';
+    const box = t.querySelector('.img');
+    box.innerHTML = vid ? '<video muted playsinline preload="metadata"></video>' : '<img alt="">';
     const media = box.firstChild;
     media.src = url;
     media.onerror = () => { box.innerHTML = '<div class="noprev">No preview for this format<br>(saves normally)</div>'; };
     box.onclick = () => {
       const lb = $('#lb');
-      lb.innerHTML = isVid ? '<video controls autoplay playsinline></video>' : '<img alt="">';
+      lb.innerHTML = vid ? '<video controls autoplay playsinline></video>' : '<img alt="">';
       lb.firstChild.src = url;
       lb.hidden = false;
     };
-    const meta = f.tile.querySelector('.meta');
+    const meta = t.querySelector('.meta');
     meta.innerHTML = '<span></span><a download>Save</a>';
     meta.querySelector('span').textContent = name + ' · ' + fmt(blob.size);
     const a = meta.querySelector('a'); a.href = url; a.download = name;
@@ -2584,15 +2716,55 @@ function receiver() {
   };
   $('#lb').onclick = () => { const lb = $('#lb'); lb.hidden = true; lb.innerHTML = ''; };
   addEventListener('keydown', e => { if (e.key === 'Escape') $('#lb').click(); });
-  addEventListener('beforeunload', e => { if (!saved) { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', e => { if (!saved || sending) { e.preventDefault(); e.returnValue = ''; } });
 }
 
 /* ======================= PHONE ======================= */
-function sender(id) {
+function phone(id) {
   $('#tx').hidden = false;
   const st = $('#txStatus'), pick = $('#pick');
-  const queue = [], waiters = {};
-  let peer, conn = null, ready = false, busy = false, nextId = 0, sentCount = 0;
+  const queue = [];
+  let peer, conn = null, busy = false, sentCount = 0, unsaved = 0;
+  const ready = () => conn && conn._alive && conn.open;
+
+  const incoming = {
+    start: f => {
+      $('#inbox').hidden = false;
+      const r = xferRow($('#inList'), f.name, f.size, f.type, null);
+      setEnd(r, 'Receiving…');
+      r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return r;
+    },
+    progress: (r, got, size) => { if (size) setProg(r, got / size); },
+    done: (r, blob, f) => {
+      const url = URL.createObjectURL(blob);
+      setThumb(r, f.type, url);
+      r.classList.add('done');
+      r.querySelector('.end').innerHTML = '<button class="small">Save</button>';
+      unsaved++;
+      let counted = true;
+      r.querySelector('button').onclick = () => {
+        saveToPhone(new File([blob], f.name, { type: f.type || 'application/octet-stream' }), url);
+        if (counted) { counted = false; unsaved--; }
+      };
+    },
+    abort: r => { setEnd(r, 'Stopped', 'err'); },
+  };
+
+  function saveToPhone(file, url) {
+    // Share sheet lets iPhone users pick "Save Video" / "Save Image" into Photos.
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') download(url, file.name); });
+        return;
+      }
+    } catch {}
+    download(url, file.name);
+  }
+  function download(url, name) {
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
 
   function connect() {
     $('#retryRow').hidden = true;
@@ -2602,7 +2774,6 @@ function sender(id) {
       peer.on('open', openConn);
       peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => peer.reconnect(), 1500); });
       peer.on('error', e => {
-        ready = false;
         if (e.type === 'peer-unavailable') status(st, 'The computer page was closed or refreshed. Scan its new code.', 'bad');
         else { status(st, 'Connection problem. Check your internet.', 'bad'); $('#retryRow').hidden = false; }
         pick.classList.add('off');
@@ -2611,19 +2782,18 @@ function sender(id) {
   }
 
   function openConn() {
-    conn = peer.connect(id, { serialization: 'raw', reliable: true });
-    conn.on('open', () => {
-      ready = true;
+    const c = peer.connect(id, { serialization: 'raw', reliable: true });
+    conn = c;
+    wire(c, incoming);
+    c.on('open', () => {
       status(st, 'Connected to your computer', 'on');
       pick.classList.remove('off');
       pump();
     });
-    conn.on('data', d => {
-      try { const m = JSON.parse(d); if (m.t === 'got' && waiters[m.id]) waiters[m.id](); } catch {}
-    });
-    conn.on('close', () => {
-      ready = false;
+    c.on('close', () => {
+      if (c !== conn) return;
       status(st, 'Disconnected', 'bad');
+      pick.classList.add('off');
       $('#retryRow').hidden = false;
     });
   }
@@ -2652,15 +2822,15 @@ function sender(id) {
   function info() {
     $('#txInfo').textContent = queue.length
       ? 'Sending… ' + queue.length + ' left. Keep this page open.'
-      : sentCount ? sentCount + ' sent. Choose more any time.' : 'Keep this page open and your screen on while sending.';
+      : sentCount ? sentCount + ' sent to your computer. Choose more any time.' : 'Keep this page open and your screen on.';
   }
 
   async function pump() {
-    if (busy || !ready) return;
+    if (busy || !ready()) return;
     busy = true;
-    while (queue.length && ready) {
+    while (queue.length && ready()) {
       const job = queue[0];
-      try { await sendFile(job); } catch { break; }
+      try { await sendFile(conn, job.file, f => setProg(job.it, f)); } catch { break; }
       queue.shift();
       job.it.classList.add('done');
       sentCount++;
@@ -2669,27 +2839,7 @@ function sender(id) {
     busy = false;
   }
 
-  async function sendFile({ file, it }) {
-    const fid = ++nextId, bar = it.querySelector('.prog');
-    const c = conn;
-    c.send(JSON.stringify({ t: 'file', id: fid, name: file.name || 'photo.jpg', type: file.type, size: file.size }));
-    for (let o = 0; o < file.size; o += CHUNK) {
-      const buf = await file.slice(o, o + CHUNK).arrayBuffer();
-      while (ready && c === conn && (c.dataChannel?.bufferedAmount ?? 0) + (c.bufferSize || 0) * CHUNK > 4 * 1024 * 1024) await sleep(20);
-      if (!ready || c !== conn) throw new Error('lost');
-      c.send(buf);
-      bar.style.width = (100 * (o + buf.byteLength) / file.size) + '%';
-    }
-    const ack = new Promise((res, rej) => {
-      waiters[fid] = res;
-      const t = setInterval(() => { if (!ready || c !== conn) { clearInterval(t); rej(new Error('lost')); } }, 500);
-      const done = res; waiters[fid] = () => { clearInterval(t); done(); };
-    });
-    c.send(JSON.stringify({ t: 'done', id: fid }));
-    await ack;
-    delete waiters[fid];
-  }
-
+  addEventListener('beforeunload', e => { if (unsaved || queue.length) { e.preventDefault(); e.returnValue = ''; } });
   connect();
 }
 }

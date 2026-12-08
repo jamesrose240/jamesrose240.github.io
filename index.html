@@ -30,6 +30,9 @@ input.hide{position:absolute;opacity:0;width:1px;height:1px}
 @media(prefers-reduced-motion:reduce){.pill.wait::before{animation:none}}
 .prog{position:absolute;left:0;bottom:0;height:4px;background:var(--red);width:0;transition:width .15s}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.titlebar{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
+.titlebar h1{margin:0}
+.updbar{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;max-width:1240px;margin:0 auto 20px;background:#2b2a1c;border:1px solid #57532c;color:#fff7c2;border-radius:12px;padding:10px 12px 10px 16px;font-size:15px}
 
 /* transfer rows (computer outgoing, phone incoming) */
 .xfers{display:grid;gap:8px;margin-top:14px}
@@ -97,10 +100,18 @@ label.pick.off{opacity:.45;pointer-events:none}
 </style>
 </head><body>
 
+<div class="updbar" id="updBar" hidden>
+  <span>A new version of Photo Drop is ready.</span>
+  <button class="small" id="updNow">Update now</button>
+</div>
+
 <!-- Computer view -->
 <main class="rx" id="rx" hidden>
   <aside class="side">
-    <h1>Photo Drop</h1>
+    <div class="titlebar">
+      <h1>Photo Drop</h1>
+      <button class="ghost small" id="updBtn" title="Load the newest version of Photo Drop">↻ Update app</button>
+    </div>
     <p>Send photos from your phone to this computer, or videos from this computer to your phone. Nothing to install.</p>
     <div class="print">
       <div class="qr" id="qr"><div class="ph">Making your code…</div></div>
@@ -2491,6 +2502,28 @@ const fmt = b => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b >= 1e6 ? (b / 1e6).
 const status = (el, text, cls) => { el.textContent = text; el.className = 'pill ' + cls; };
 const target = new URLSearchParams(location.search).get('to');
 const isVideo = t => String(t).startsWith('video/');
+
+/* ---- updates: a button that does what Ctrl+Shift+R does, plus a quiet automatic check ---- */
+const BUILD = "20261208-184109";
+const pagePath = location.pathname;
+async function updateNow(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
+  try { await fetch(pagePath, { cache: 'reload' }); } catch {}   // refresh the browser's saved copy
+  location.reload();
+  if (btn) setTimeout(() => { btn.disabled = false; btn.textContent = '↻ Update app'; }, 4000); // if the user cancels the leave warning
+}
+async function checkForUpdate() {
+  if (location.protocol === 'file:') return;
+  try {
+    const html = await (await fetch(pagePath + '?check=' + Date.now(), { cache: 'no-store' })).text();
+    const latest = (html.match(/const BUILD = "([^"]+)"/) || [])[1];
+    if (latest && latest !== BUILD) $('#updBar').hidden = false;
+  } catch {}
+}
+$('#updBtn').onclick = e => updateNow(e.currentTarget);
+$('#updNow').onclick = e => updateNow(e.currentTarget);
+checkForUpdate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
 
 if (typeof Peer === 'undefined') {
   document.body.innerHTML = '<p style="padding:24px">This page didn\'t load completely. Please refresh.</p>';

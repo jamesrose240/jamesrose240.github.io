@@ -34,6 +34,8 @@ input.hide{position:absolute;opacity:0;width:1px;height:1px}
 .help b{color:#fff}
 .help ul{margin:8px 0 0;padding-left:20px}
 .help li{margin-bottom:6px}
+.help p.lan{color:#ffe3df;margin:8px 0 0}
+.help #lanBtn{margin-top:12px;width:100%}
 .help .code{font-size:13px;color:#d9a9a2;margin-top:8px}
 .titlebar{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
 .titlebar h1{margin:0}
@@ -2520,7 +2522,7 @@ const target = new URLSearchParams(location.search).get('to');
 const isVideo = t => String(t).startsWith('video/');
 
 /* ---- updates: a button that does what Ctrl+Shift+R does, plus a quiet automatic check ---- */
-const BUILD = "20261222-225041";
+const BUILD = "20261222-230231";
 const pagePath = location.pathname;
 async function updateNow(btn) {
   if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
@@ -2834,16 +2836,51 @@ function phone(id) {
      1) reach the free connection service, 2) link straight to the computer. */
   let linking = false, linkTimer = null, failed = false;
 
+  /* Wi-Fi mode: iPhones hide their local Wi-Fi address from web pages unless the page is using the camera.
+     Turning the camera on briefly while linking lets the computer reach the phone directly on the same Wi-Fi.
+     Nothing from the camera is shown, recorded or sent, and it is switched off once connected. */
+  let lanStream = null, useLan = false;
+  try { useLan = localStorage.getItem('pd-lan') === '1'; } catch {}
+  function startLan() {
+    if (lanStream) return Promise.resolve(true);
+    if (!navigator.mediaDevices?.getUserMedia) return Promise.resolve(false);
+    return navigator.mediaDevices.getUserMedia({ video: { width: 64, height: 64 }, audio: false })
+      .then(s => { lanStream = s; return true; }, () => false);
+  }
+  function stopLan() { if (lanStream) { lanStream.getTracks().forEach(t => t.stop()); lanStream = null; } }
+
   function showHelp(code, kind) {
+    $('#retry').className = kind === 'link' && !useLan ? 'ghost' : '';
+    if (kind === 'link' && !useLan) {
+      $('#help').innerHTML = '<b>Your phone couldn\'t reach the computer.</b>' +
+        '<p class="lan">If your iPhone is on the same Wi-Fi as the computer, tap <b>Connect over Wi-Fi</b>, then tap <b>Allow</b>.</p>' +
+        '<p class="lan">iPhones only share their Wi-Fi address with pages that use the camera, so Photo Drop turns it on for a moment while connecting. Nothing is recorded or sent, and it switches off once you\'re connected.</p>' +
+        '<button id="lanBtn">Connect over Wi-Fi</button><div class="code"></div>';
+      $('#help .code').textContent = 'Details for support: ' + code;
+      $('#lanBtn').onclick = e => {
+        const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Waiting for Allow…';
+        startLan().then(ok => {
+          if (!ok) {
+            btn.disabled = false; btn.textContent = 'Connect over Wi-Fi';
+            $('#help .code').textContent = 'Camera access was blocked. In the iPhone Settings app, go to Apps → Safari → Camera, choose Ask, then try again.';
+            return;
+          }
+          useLan = true; try { localStorage.setItem('pd-lan', '1'); } catch {}
+          $('#retry').click();
+        });
+      };
+      $('#help').hidden = false;
+      return;
+    }
     const tips = {
       gone: ['On the computer, look at the Photo Drop window. If it was closed or refreshed, it shows a new code: scan that one.',
              'Don\'t refresh the Photo Drop page on the computer while you\'re using it.'],
       service: ['Check that your iPhone has internet (open any website).',
                 'If a VPN or ad blocker app is on, turn it off and tap Try again.'],
-      link: ['Connect your iPhone to the <b>same Wi-Fi</b> as the computer, then tap Try again.',
+      link: ['Check that the iPhone and computer are on the <b>same Wi-Fi</b>, not a guest network. Guest networks often keep devices apart.',
              'If a VPN is on (on the phone or the computer), turn it off.',
-             'Still stuck? Try the other way round: switch the iPhone from Wi-Fi to mobile data, or back.',
-             'On the computer, make sure the Photo Drop window is open and not minimized.'],
+             'On the computer, keep the Photo Drop window open and not minimized.',
+             'Still stuck? Restart the Wi-Fi router, or try a different Wi-Fi.'],
     }[kind];
     $('#help').innerHTML = '<b>Your phone couldn\'t connect to the computer.</b><ul>' + tips.map(t => '<li>' + t + '</li>').join('') +
       '</ul><div class="code"></div>';
@@ -2853,6 +2890,7 @@ function phone(id) {
 
   function fail(text, code, kind) {
     failed = true; linking = false; clearTimeout(linkTimer);
+    stopLan();
     status(st, text, 'bad');
     pick.classList.add('off');
     $('#retryRow').hidden = false;
@@ -2886,10 +2924,14 @@ function phone(id) {
     } else openConn();
   }
 
-  function openConn() {
+  async function openConn() {
     if (linking) return;
     linking = true; failed = false;
-    status(st, 'Linking to your computer…', 'wait');
+    if (useLan && !lanStream) {
+      status(st, 'Getting ready to connect over Wi-Fi…', 'wait');
+      await startLan();
+    }
+    status(st, useLan && lanStream ? 'Linking to your computer over Wi-Fi…' : 'Linking to your computer…', 'wait');
     const c = peer.connect(id, { serialization: 'raw', reliable: true });
     conn = c;
     wire(c, incoming);
@@ -2897,6 +2939,7 @@ function phone(id) {
     linkTimer = setTimeout(() => { if (c === conn && !c.open) { try { c.close(); } catch {} fail('Couldn\'t link to your computer', 'link-timeout', 'link'); } }, 25000);
     c.on('open', () => {
       linking = false; failed = false; clearTimeout(linkTimer);
+      stopLan();
       $('#help').hidden = true; $('#retryRow').hidden = true;
       status(st, 'Connected to your computer', 'on');
       pick.classList.remove('off');
